@@ -1,9 +1,9 @@
-"""Achievement management views (thesis, patent, textbook, course, teaching)"""
+"""Achievement views — thesis, patent, textbook, course, achievement"""
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from ..models import Thesis, Patent, Textbook, Course, TeachingAchievement
-from ..forms import (ThesisForm, PatentForm, TextbookForm, CourseForm, TeachingAchievementForm)
+from ..models import Thesis, Patent, Textbook, Course, Achievement
+from ..forms import (ThesisForm, PatentForm, TextbookForm, CourseForm, AchievementForm)
 
 
 # ---- Thesis ----
@@ -206,51 +206,51 @@ def course_delete(request, pk):
     })
 
 
-# ---- Teaching Achievement ----
+# ---- Achievement ----
 @login_required
 def achievement_list(request):
-    items = TeachingAchievement.objects.all().order_by('-year')
+    items = Achievement.objects.all().order_by('-year')
     return render(request, 'management/achievement_list.html', {'items': items})
 
 
 @login_required
 def achievement_add(request):
     if request.method == 'POST':
-        form = TeachingAchievementForm(request.POST)
+        form = AchievementForm(request.POST)
         if form.is_valid():
             item = form.save(commit=False)
             if not item.achievement_id:
                 from ..models import gen_id
-                item.achievement_id = gen_id('TA')
+                item.achievement_id = gen_id('AC')
             item.save()
-            messages.success(request, '教学成果添加成功')
+            messages.success(request, '成果添加成功')
             return redirect('achievement_list')
     else:
-        form = TeachingAchievementForm()
-    return render(request, 'management/achievement_form.html', {'form': form, 'title': '添加教学成果'})
+        form = AchievementForm()
+    return render(request, 'management/achievement_form.html', {'form': form, 'title': '添加成果'})
 
 
 @login_required
 def achievement_edit(request, pk):
-    item = get_object_or_404(TeachingAchievement, pk=pk)
+    item = get_object_or_404(Achievement, pk=pk)
     if request.method == 'POST':
-        form = TeachingAchievementForm(request.POST, instance=item)
+        form = AchievementForm(request.POST, instance=item)
         if form.is_valid():
             form.save()
-            messages.success(request, '教学成果更新成功')
+            messages.success(request, '成果更新成功')
             return redirect('achievement_list')
     else:
-        form = TeachingAchievementForm(instance=item)
-    return render(request, 'management/achievement_form.html', {'form': form, 'title': '编辑教学成果'})
+        form = AchievementForm(instance=item)
+    return render(request, 'management/achievement_form.html', {'form': form, 'title': '编辑成果'})
 
 
 @login_required
 def achievement_delete(request, pk):
-    item = get_object_or_404(TeachingAchievement, pk=pk)
+    item = get_object_or_404(Achievement, pk=pk)
     if request.method == 'POST':
         item.delete()
-        messages.success(request, '教学成果已删除')
+        messages.success(request, '成果已删除')
         return redirect('achievement_list')
     return render(request, 'management/confirm_delete.html', {
-        'object': item, 'title': '删除教学成果', 'back_url': 'achievement_list'
+        'object': item, 'title': '删除成果', 'back_url': 'achievement_list'
     })

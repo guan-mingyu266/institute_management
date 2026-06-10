@@ -1,9 +1,9 @@
-"""Project management views"""
+"""Project views"""
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from ..models import Project, ProjectMember
-from ..forms import ProjectForm, ProjectMemberForm
+from ..models import Project
+from ..forms import ProjectForm
 
 
 @login_required
@@ -46,10 +46,7 @@ def project_edit(request, pk):
 @login_required
 def project_detail(request, pk):
     project = get_object_or_404(Project, pk=pk)
-    members = ProjectMember.objects.filter(project=project)
-    return render(request, 'management/project_detail.html', {
-        'project': project, 'members': members
-    })
+    return render(request, 'management/project_detail.html', {'project': project})
 
 
 @login_required
@@ -62,39 +59,4 @@ def project_delete(request, pk):
         return redirect('project_list')
     return render(request, 'management/confirm_delete.html', {
         'object': project, 'title': '删除项目', 'back_url': 'project_list'
-    })
-
-
-# Project Members
-@login_required
-def project_member_add(request, project_id):
-    project = get_object_or_404(Project, pk=project_id)
-    if request.method == 'POST':
-        form = ProjectMemberForm(request.POST)
-        if form.is_valid():
-            member = form.save(commit=False)
-            if not member.member_id:
-                from ..models import gen_id
-                member.member_id = gen_id('PM')
-            member.project = project
-            member.save()
-            messages.success(request, '项目成员添加成功')
-            return redirect('project_detail', pk=project_id)
-    else:
-        form = ProjectMemberForm(initial={'project': project})
-    return render(request, 'management/project_member_form.html', {
-        'form': form, 'project': project, 'title': '添加项目成员'
-    })
-
-
-@login_required
-def project_member_delete(request, project_id, pk):
-    member = get_object_or_404(ProjectMember, pk=pk)
-    if request.method == 'POST':
-        member.delete()
-        messages.success(request, '项目成员已移除')
-        return redirect('project_detail', pk=project_id)
-    return render(request, 'management/confirm_delete.html', {
-        'object': member, 'title': '移除项目成员', 'back_url': 'project_detail',
-        'back_pk': project_id
     })

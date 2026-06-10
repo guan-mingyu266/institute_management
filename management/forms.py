@@ -13,30 +13,30 @@ class LoginForm(AuthenticationForm):
     }))
 
 
+# ---- Users ----
 class UserForm(forms.ModelForm):
     password = forms.CharField(label='密码', widget=forms.PasswordInput(attrs={
         'class': 'form-control', 'placeholder': '留空不修改'
     }), required=False)
-    
+
     class Meta:
         model = User
-        fields = ['username', 'role', 'email', 'phone', 'status']
+        fields = ['username', 'role', 'status']
         widgets = {
             'username': forms.TextInput(attrs={'class': 'form-control'}),
             'role': forms.Select(attrs={'class': 'form-select'}),
-            'email': forms.EmailInput(attrs={'class': 'form-control'}),
-            'phone': forms.TextInput(attrs={'class': 'form-control'}),
             'status': forms.Select(attrs={'class': 'form-select'}),
         }
 
 
+# ---- Teachers ----
 class TeacherForm(forms.ModelForm):
     class Meta:
         model = Teacher
         fields = '__all__'
-        widgets = {f.name: forms.TextInput(attrs={'class': 'form-control'}) 
-                   for f in Teacher._meta.fields if f.name not in ['teacher_id']}
-        widgets['gender'] = forms.Select(attrs={'class': 'form-select'}, 
+        widgets = {f.name: forms.TextInput(attrs={'class': 'form-control'})
+                   for f in Teacher._meta.fields}
+        widgets['gender'] = forms.Select(attrs={'class': 'form-select'},
                                           choices=[('', '---'), ('男', '男'), ('女', '女')])
         widgets['teacher_type'] = forms.Select(attrs={'class': 'form-select'},
                                                 choices=[('', '---'), ('全职', '全职'), ('兼职', '兼职')])
@@ -49,6 +49,7 @@ class TeacherForm(forms.ModelForm):
                                                   choices=[('', '---'), ('在职', '在职'), ('离职', '离职'), ('退休', '退休')])
 
 
+# ---- Students ----
 class StudentForm(forms.ModelForm):
     class Meta:
         model = Student
@@ -67,11 +68,9 @@ class StudentForm(forms.ModelForm):
                                             choices=[('', '---'), ('在读', '在读'), ('毕业', '毕业'), ('肄业', '肄业')]),
             'remark': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
         }
-        for name, field in list(widgets.items()):
-            if isinstance(field, (forms.TextInput, forms.NumberInput, forms.Textarea)):
-                pass
 
 
+# ---- Projects ----
 class ProjectForm(forms.ModelForm):
     class Meta:
         model = Project
@@ -82,18 +81,7 @@ class ProjectForm(forms.ModelForm):
         }
 
 
-class ProjectMemberForm(forms.ModelForm):
-    class Meta:
-        model = ProjectMember
-        fields = '__all__'
-        widgets = {
-            'project': forms.Select(attrs={'class': 'form-select'}),
-            'user': forms.Select(attrs={'class': 'form-select'}),
-            'role_in_project': forms.TextInput(attrs={'class': 'form-control'}),
-            'join_date': forms.DateTimeInput(attrs={'class': 'form-control', 'type': 'datetime-local'}),
-        }
-
-
+# ---- Theses ----
 class ThesisForm(forms.ModelForm):
     class Meta:
         model = Thesis
@@ -105,6 +93,7 @@ class ThesisForm(forms.ModelForm):
         }
 
 
+# ---- Patents ----
 class PatentForm(forms.ModelForm):
     class Meta:
         model = Patent
@@ -126,6 +115,7 @@ class PatentForm(forms.ModelForm):
         }
 
 
+# ---- Textbooks ----
 class TextbookForm(forms.ModelForm):
     class Meta:
         model = Textbook
@@ -138,6 +128,7 @@ class TextbookForm(forms.ModelForm):
         }
 
 
+# ---- Courses ----
 class CourseForm(forms.ModelForm):
     class Meta:
         model = Course
@@ -154,21 +145,7 @@ class CourseForm(forms.ModelForm):
         }
 
 
-class TeachingAchievementForm(forms.ModelForm):
-    class Meta:
-        model = TeachingAchievement
-        fields = '__all__'
-        widgets = {
-            'course': forms.Select(attrs={'class': 'form-select'}),
-            'teacher': forms.Select(attrs={'class': 'form-select'}),
-            'achievement_type': forms.Select(attrs={'class': 'form-select'},
-                                              choices=[('', '---'), ('教学奖', '教学奖'),
-                                                       ('教改项目', '教改项目'), ('课程建设', '课程建设')]),
-            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
-            'year': forms.NumberInput(attrs={'class': 'form-control'}),
-        }
-
-
+# ---- Books ----
 class BookForm(forms.ModelForm):
     class Meta:
         model = Book
@@ -183,6 +160,7 @@ class BookForm(forms.ModelForm):
         }
 
 
+# ---- Borrow Records ----
 class BorrowRecordForm(forms.ModelForm):
     class Meta:
         model = BorrowRecord
@@ -195,72 +173,58 @@ class BorrowRecordForm(forms.ModelForm):
             'return_date': forms.DateTimeInput(attrs={'class': 'form-control', 'type': 'datetime-local'}),
             'status': forms.Select(attrs={'class': 'form-select'},
                                     choices=[('待审核', '待审核'), ('已批准', '已批准'),
-                                             ('已拒绝', '已拒绝'), ('已归还', '已归还'), ('超期', '超期')]),
+                                             ('已拒绝', '已拒绝'), ('已归还', '已归还')]),
             'book_code': forms.TextInput(attrs={'class': 'form-control'}),
             'borrower_name': forms.TextInput(attrs={'class': 'form-control'}),
             'book_name': forms.TextInput(attrs={'class': 'form-control'}),
         }
 
 
-class ArticleForm(forms.ModelForm):
+# ---- Achievements ----
+class AchievementForm(forms.ModelForm):
     class Meta:
-        model = Article
-        fields = '__all__'
-        widgets = {
-            'column': forms.Select(attrs={'class': 'form-select'}),
-            'title': forms.TextInput(attrs={'class': 'form-control'}),
-            'content': forms.Textarea(attrs={'class': 'form-control', 'rows': 10}),
-            'author': forms.TextInput(attrs={'class': 'form-control'}),
-            'publish_date': forms.DateTimeInput(attrs={'class': 'form-control', 'type': 'datetime-local'}),
-            'is_published': forms.Select(attrs={'class': 'form-select'},
-                                          choices=[('是', '是'), ('否', '否')]),
-        }
-
-
-class DownloadCategoryForm(forms.ModelForm):
-    class Meta:
-        model = DownloadCategory
-        fields = '__all__'
-        widgets = {
-            'category_name': forms.TextInput(attrs={'class': 'form-control'}),
-            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
-        }
-
-
-class DownloadFileForm(forms.ModelForm):
-    class Meta:
-        model = DownloadFile
-        fields = '__all__'
-        widgets = {
-            'category': forms.Select(attrs={'class': 'form-select'}),
-            'file_name': forms.TextInput(attrs={'class': 'form-control'}),
-            'file_path': forms.TextInput(attrs={'class': 'form-control'}),
-            'file_size': forms.NumberInput(attrs={'class': 'form-control'}),
-            'upload_user': forms.Select(attrs={'class': 'form-select'}),
-            'upload_time': forms.DateTimeInput(attrs={'class': 'form-control', 'type': 'datetime-local'}),
-            'permission_level': forms.Select(attrs={'class': 'form-select'}),
-        }
-
-
-class WebsiteColumnForm(forms.ModelForm):
-    class Meta:
-        model = WebsiteColumn
-        fields = '__all__'
-        widgets = {
-            'column_name': forms.TextInput(attrs={'class': 'form-control'}),
-            'parent': forms.Select(attrs={'class': 'form-select'}),
-            'sort_order': forms.NumberInput(attrs={'class': 'form-control'}),
-            'is_visible': forms.Select(attrs={'class': 'form-select'}, choices=[('是', '是'), ('否', '否')]),
-        }
-
-
-class SignInRecordForm(forms.ModelForm):
-    class Meta:
-        model = SignInRecord
+        model = Achievement
         fields = '__all__'
         widgets = {
             'user': forms.Select(attrs={'class': 'form-select'}),
-            'sign_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'sign_in_time': forms.DateTimeInput(attrs={'class': 'form-control', 'type': 'datetime-local'}),
-            'sign_out_time': forms.DateTimeInput(attrs={'class': 'form-control', 'type': 'datetime-local'}),
+            'name': forms.TextInput(attrs={'class': 'form-control'}),
+            'type': forms.Select(attrs={'class': 'form-select'},
+                                  choices=[('', '---'), ('论文', '论文'), ('专利', '专利'),
+                                           ('教学成果', '教学成果'), ('科研项目', '科研项目')]),
+            'year': forms.NumberInput(attrs={'class': 'form-control'}),
+            'level': forms.Select(attrs={'class': 'form-select'},
+                                   choices=[('', '---'), ('国家级', '国家级'),
+                                            ('省部级', '省部级'), ('校级', '校级')]),
+        }
+
+
+# ---- Download Resources ----
+class DownloadResourceForm(forms.ModelForm):
+    class Meta:
+        model = DownloadResource
+        fields = '__all__'
+        widgets = {
+            'user': forms.Select(attrs={'class': 'form-select'}),
+            'resource_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'type': forms.Select(attrs={'class': 'form-select'},
+                                  choices=[('', '---'), ('课件', '课件'), ('论文', '论文'),
+                                           ('软件', '软件'), ('文档', '文档')]),
+            'file_path': forms.TextInput(attrs={'class': 'form-control'}),
+            'upload_date': forms.DateTimeInput(attrs={'class': 'form-control', 'type': 'datetime-local'}),
+        }
+
+
+# ---- News ----
+class NewsForm(forms.ModelForm):
+    class Meta:
+        model = News
+        fields = '__all__'
+        widgets = {
+            'user': forms.Select(attrs={'class': 'form-select'}),
+            'title': forms.TextInput(attrs={'class': 'form-control'}),
+            'type': forms.Select(attrs={'class': 'form-select'},
+                                  choices=[('', '---'), ('新闻动态', '新闻动态'),
+                                           ('通知公告', '通知公告'), ('学术活动', '学术活动')]),
+            'content': forms.Textarea(attrs={'class': 'form-control', 'rows': 10}),
+            'publish_date': forms.DateTimeInput(attrs={'class': 'form-control', 'type': 'datetime-local'}),
         }

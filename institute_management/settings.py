@@ -28,6 +28,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'management.middleware.CustomAuthMiddleware',
 ]
 
 ROOT_URLCONF = 'institute_management.urls'
@@ -52,20 +53,11 @@ TEMPLATES = [
 WSGI_APPLICATION = 'institute_management.wsgi.application'
 
 # =============================================================================
-# openGauss Database
-# =============================================================================
+# SQLite 本地开发（部署 openGauss 时改回来）
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'lab1_db3',
-        'USER': 'django_admin',
-        'PASSWORD': 'Django123!',
-        'HOST': '127.0.0.1',
-        'PORT': '26000',
-        'OPTIONS': {
-            'options': '-c search_path=public',
-            'sslmode': 'disable',
-        },
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
 

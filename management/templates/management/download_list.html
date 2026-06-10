@@ -1,43 +1,40 @@
 {% extends "management/base.html" %}
-{% block title %}下载专区{% endblock %}
-{% block page_title %}下载专区{% endblock %}
+{% block title %}下载资源{% endblock %}
+{% block page_title %}下载资源{% endblock %}
 {% block content %}
 <div class="card shadow-sm">
     <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <h5 class="mb-0"><i class="bi bi-download"></i> 文件列表</h5>
-        <div class="d-flex gap-2">
-            <form method="get">
-                <select name="category" class="form-select form-select-sm" onchange="this.form.submit()">
+        <h5 class="mb-0"><i class="bi bi-download"></i> 资源列表</h5>
+        <div>
+            <form method="get" class="d-inline">
+                <select name="type" class="form-select form-select-sm d-inline w-auto" onchange="this.form.submit()">
                     <option value="">全部分类</option>
-                    {% for c in categories %}
-                    <option value="{{ c.category_id }}" {% if request.GET.category == c.category_id %}selected{% endif %}>{{ c.category_name }}</option>
-                    {% endfor %}
+                    <option value="课件" {% if request.GET.type == '课件' %}selected{% endif %}>课件</option>
+                    <option value="论文" {% if request.GET.type == '论文' %}selected{% endif %}>论文</option>
+                    <option value="软件" {% if request.GET.type == '软件' %}selected{% endif %}>软件</option>
+                    <option value="文档" {% if request.GET.type == '文档' %}selected{% endif %}>文档</option>
                 </select>
+                <a href="{% url 'download_upload' %}" class="btn btn-sm btn-primary"><i class="bi bi-upload"></i> 上传资源</a>
             </form>
-            <a href="{% url 'download_category_list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-gear"></i> 分类管理</a>
-            <a href="{% url 'download_upload' %}" class="btn btn-sm btn-primary"><i class="bi bi-upload"></i> 上传文件</a>
         </div>
     </div>
     <div class="card-body p-0">
         <table class="table table-hover mb-0">
-            <thead><tr><th>文件名</th><th>分类</th><th>大小</th><th>上传者</th><th>上传时间</th><th>下载次数</th><th>权限</th><th>操作</th></tr></thead>
+            <thead><tr><th>资源名称</th><th>类型</th><th>上传者</th><th>上传日期</th><th>操作</th></tr></thead>
             <tbody>
-                {% for f in files %}
+                {% for item in items %}
                 <tr>
-                    <td>{{ f.file_name }}</td>
-                    <td>{{ f.category.category_name|default:"-" }}</td>
-                    <td>{% if f.file_size %}{{ f.file_size|filesizeformat }}{% else %}-{% endif %}</td>
-                    <td>{{ f.upload_user.username|default:"-" }}</td>
-                    <td>{{ f.upload_time|date:"Y-m-d"|default:"-" }}</td>
-                    <td>{{ f.download_count }}</td>
-                    <td><span class="badge bg-{% if f.permission_level == '公开' %}success{% elif f.permission_level == '管理员' %}danger{% else %}primary{% endif %}">{{ f.permission_level }}</span></td>
+                    <td>{{ item.resource_name }}</td>
+                    <td>{{ item.type|default:"-" }}</td>
+                    <td>{{ item.user.username|default:"-" }}</td>
+                    <td>{{ item.upload_date|date:"Y-m-d"|default:"-" }}</td>
                     <td>
-                        <a href="{% url 'download_edit' f.file_id %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
-                        <a href="{% url 'download_delete' f.file_id %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                        <a href="{% url 'download_edit' item.resource_id %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                        <a href="{% url 'download_delete' item.resource_id %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
                     </td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="8" class="text-center text-muted py-4">暂无文件</td></tr>
+                <tr><td colspan="5" class="text-center text-muted py-4">暂无资源</td></tr>
                 {% endfor %}
             </tbody>
         </table>

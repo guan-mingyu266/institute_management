@@ -21,7 +21,7 @@ def admin_required(view_func):
 @login_required
 @admin_required
 def user_list(request):
-    users = User.objects.all().order_by('-created_at')
+    users = User.objects.all().order_by('user_id')
     return render(request, 'management/user_list.html', {'users': users})
 
 

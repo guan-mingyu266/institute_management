@@ -1,0 +1,42 @@
+{% extends "management/base.html" %}
+{% block title %}新闻管理{% endblock %}
+{% block page_title %}新闻管理{% endblock %}
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h5 class="mb-0"><i class="bi bi-newspaper"></i> 新闻列表</h5>
+        <div>
+            <form method="get" class="d-inline">
+                <select name="type" class="form-select form-select-sm d-inline w-auto" onchange="this.form.submit()">
+                    <option value="">全部类型</option>
+                    <option value="新闻动态" {% if request.GET.type == '新闻动态' %}selected{% endif %}>新闻动态</option>
+                    <option value="通知公告" {% if request.GET.type == '通知公告' %}selected{% endif %}>通知公告</option>
+                    <option value="学术活动" {% if request.GET.type == '学术活动' %}selected{% endif %}>学术活动</option>
+                </select>
+                <a href="{% url 'news_add' %}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> 发布新闻</a>
+            </form>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>标题</th><th>类型</th><th>发布者</th><th>发布日期</th><th>操作</th></tr></thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.title|truncatechars:40 }}</td>
+                    <td>{{ item.type|default:"-" }}</td>
+                    <td>{{ item.user.username|default:"-" }}</td>
+                    <td>{{ item.publish_date|date:"Y-m-d"|default:"-" }}</td>
+                    <td>
+                        <a href="{% url 'news_edit' item.news_id %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                        <a href="{% url 'news_delete' item.news_id %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">暂无新闻</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
