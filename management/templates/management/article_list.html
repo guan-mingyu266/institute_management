@@ -1,0 +1,45 @@
+{% extends "management/base.html" %}
+{% block title %}网站内容管理{% endblock %}
+{% block page_title %}网站内容管理{% endblock %}
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h5 class="mb-0"><i class="bi bi-newspaper"></i> 文章列表</h5>
+        <div class="d-flex gap-2">
+            <form method="get" class="d-flex gap-2">
+                <select name="column" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">全部栏目</option>
+                    {% for c in columns %}
+                    <option value="{{ c.column_id }}" {% if request.GET.column == c.column_id %}selected{% endif %}>{{ c.column_name }}</option>
+                    {% endfor %}
+                </select>
+                <a href="{% url 'article_add' %}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> 发布文章</a>
+                <a href="{% url 'column_list' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-gear"></i> 栏目管理</a>
+            </form>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>标题</th><th>栏目</th><th>作者</th><th>发布日期</th><th>发布状态</th><th>点击</th><th>操作</th></tr></thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.title|truncatechars:40 }}</td>
+                    <td>{{ item.column.column_name|default:"-" }}</td>
+                    <td>{{ item.author|default:"-" }}</td>
+                    <td>{{ item.publish_date|date:"Y-m-d"|default:"-" }}</td>
+                    <td><span class="badge bg-{% if item.is_published == '是' %}success{% else %}secondary{% endif %}">{{ item.is_published }}</span></td>
+                    <td>{{ item.clicks }}</td>
+                    <td>
+                        <a href="{% url 'article_edit' item.article_id %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                        <a href="{% url 'article_delete' item.article_id %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">暂无文章</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

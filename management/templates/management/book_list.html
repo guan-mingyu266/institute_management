@@ -1,0 +1,45 @@
+{% extends "management/base.html" %}
+{% block title %}图书管理{% endblock %}
+{% block page_title %}图书管理{% endblock %}
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h5 class="mb-0"><i class="bi bi-journal"></i> 图书列表</h5>
+        <div class="d-flex gap-2">
+            <form method="get" class="d-flex gap-2">
+                <input type="text" name="q" class="form-control form-control-sm" placeholder="搜索书名/作者..." value="{{ request.GET.q }}">
+                <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">全部状态</option>
+                    <option value="在馆" {% if request.GET.status == '在馆' %}selected{% endif %}>在馆</option>
+                    <option value="借出" {% if request.GET.status == '借出' %}selected{% endif %}>借出</option>
+                    <option value="下架" {% if request.GET.status == '下架' %}selected{% endif %}>下架</option>
+                </select>
+                {% if request.GET.q or request.GET.status %}<a href="?" class="btn btn-sm btn-outline-secondary">清除</a>{% endif %}
+                <a href="{% url 'book_add' %}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> 添加图书</a>
+            </form>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>编号</th><th>书名</th><th>作者</th><th>出版年份</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody>
+                {% for b in books %}
+                <tr>
+                    <td>{{ b.book_code }}</td>
+                    <td>{{ b.book_name }}</td>
+                    <td>{{ b.author|default:"-" }}</td>
+                    <td>{{ b.publish_year|default:"-" }}</td>
+                    <td><span class="badge bg-{% if b.status == '在馆' %}success{% elif b.status == '借出' %}warning{% else %}secondary{% endif %}">{{ b.status }}</span></td>
+                    <td>
+                        <a href="{% url 'book_edit' b.book_id %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                        <a href="{% url 'book_delete' b.book_id %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">暂无图书</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

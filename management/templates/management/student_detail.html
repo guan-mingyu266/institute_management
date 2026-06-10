@@ -1,0 +1,47 @@
+{% extends "management/base.html" %}
+{% block title %}学生详情 - {{ student.name }}{% endblock %}
+{% block page_title %}学生详情{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header"><h5 class="mb-0"><i class="bi bi-person-lines-fill"></i> 基本信息</h5></div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr><th>姓名</th><td>{{ student.name }}</td></tr>
+                    <tr><th>学号</th><td>{{ student.student_no }}</td></tr>
+                    <tr><th>性别</th><td>{{ student.gender|default:"-" }}</td></tr>
+                    <tr><th>类型</th><td>{{ student.student_type|default:"-" }}</td></tr>
+                    <tr><th>年级</th><td>{{ student.grade|default:"-" }}</td></tr>
+                    <tr><th>导师</th><td>{{ student.tutor_name|default:"-" }}</td></tr>
+                    <tr><th>入学日期</th><td>{{ student.enrollment_date|date:"Y-m-d" }}</td></tr>
+                    <tr><th>毕业日期</th><td>{{ student.graduation_date|date:"Y-m-d"|default:"-" }}</td></tr>
+                    <tr><th>状态</th><td>{{ student.student_status|default:"-" }}</td></tr>
+                    <tr><th>备注</th><td>{{ student.remark|default:"-" }}</td></tr>
+                </table>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'student_edit' student.student_id %}" class="btn btn-primary btn-sm">编辑</a>
+                    <a href="{% url 'student_list' %}" class="btn btn-secondary btn-sm">返回</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header"><h5 class="mb-0"><i class="bi bi-file-earmark-text"></i> 论文成果</h5></div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>论文题目</th></tr></thead>
+                    <tbody>
+                        {% for t in theses %}
+                        <tr><td>{{ t.thesis_title }}</td></tr>
+                        {% empty %}
+                        <tr><td class="text-center text-muted py-3">暂无论文</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

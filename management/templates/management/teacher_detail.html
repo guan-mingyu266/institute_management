@@ -1,0 +1,68 @@
+{% extends "management/base.html" %}
+{% block title %}教师详情 - {{ teacher.name }}{% endblock %}
+{% block page_title %}教师详情{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header"><h5 class="mb-0"><i class="bi bi-person-badge"></i> 基本信息</h5></div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr><th>姓名</th><td>{{ teacher.name }}</td></tr>
+                    <tr><th>工号</th><td>{{ teacher.job_no }}</td></tr>
+                    <tr><th>性别</th><td>{{ teacher.gender|default:"-" }}</td></tr>
+                    <tr><th>职称</th><td>{{ teacher.title|default:"-" }}</td></tr>
+                    <tr><th>导师资格</th><td>{{ teacher.tutor_qualification|default:"-" }}</td></tr>
+                    <tr><th>教师类型</th><td>{{ teacher.teacher_type|default:"-" }}</td></tr>
+                    <tr><th>学历</th><td>{{ teacher.education|default:"-" }}</td></tr>
+                    <tr><th>手机</th><td>{{ teacher.phone|default:"-" }}</td></tr>
+                    <tr><th>学院</th><td>{{ teacher.college|default:"-" }}</td></tr>
+                    <tr><th>状态</th><td>{{ teacher.teacher_status|default:"-" }}</td></tr>
+                </table>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'teacher_edit' teacher.teacher_id %}" class="btn btn-primary btn-sm">编辑</a>
+                    <a href="{% url 'teacher_list' %}" class="btn btn-secondary btn-sm">返回</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header"><h5 class="mb-0"><i class="bi bi-person-lines-fill"></i> 指导学生</h5></div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>姓名</th><th>学号</th><th>类型</th></tr></thead>
+                    <tbody>
+                        {% for s in students %}
+                        <tr>
+                            <td><a href="{% url 'student_detail' s.student_id %}">{{ s.name }}</a></td>
+                            <td>{{ s.student_no }}</td>
+                            <td>{{ s.student_type }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-center text-muted py-3">暂无指导学生</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header"><h5 class="mb-0"><i class="bi bi-trophy"></i> 教学成果</h5></div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>类型</th><th>描述</th><th>年份</th></tr></thead>
+                    <tbody>
+                        {% for a in achievements %}
+                        <tr><td>{{ a.achievement_type }}</td><td>{{ a.description|truncatechars:20 }}</td><td>{{ a.year }}</td></tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-center text-muted py-3">暂无教学成果</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

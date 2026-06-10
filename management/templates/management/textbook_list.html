@@ -1,0 +1,32 @@
+{% extends "management/base.html" %}
+{% block title %}教材管理{% endblock %}
+{% block page_title %}教材管理{% endblock %}
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-book"></i> 教材列表</h5>
+        <a href="{% url 'textbook_add' %}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> 添加教材</a>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>教材名称</th><th>作者</th><th>ISBN</th><th>出版社</th><th>操作</th></tr></thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.textbook_name|truncatechars:30 }}</td>
+                    <td>{{ item.author|default:"-"|truncatechars:20 }}</td>
+                    <td>{{ item.isbn|default:"-" }}</td>
+                    <td>{{ item.publisher|default:"-"|truncatechars:15 }}</td>
+                    <td>
+                        <a href="{% url 'textbook_edit' item.textbook_id %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                        <a href="{% url 'textbook_delete' item.textbook_id %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">暂无教材</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

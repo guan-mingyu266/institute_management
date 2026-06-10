@@ -1,0 +1,73 @@
+{% extends "management/base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+{% block content %}
+{# Generic list template with search and pagination #}
+<div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h5 class="mb-0"><i class="bi {{ icon }}"></i> {{ page_title }}</h5>
+        {% if add_url %}
+        <a href="{{ add_url }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> 添加</a>
+        {% endif %}
+    </div>
+    {% if search_field %}
+    <div class="card-body pb-0">
+        <form method="get" class="row g-2">
+            <div class="col-auto">
+                <input type="text" name="q" class="form-control form-control-sm" placeholder="搜索{{ search_field }}..." value="{{ request.GET.q }}">
+            </div>
+            {% if filter_fields %}
+                {% for fname, flabel, foptions in filter_fields %}
+                <div class="col-auto">
+                    <select name="{{ fname }}" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">全部{{ flabel }}</option>
+                        {% for k, v in foptions %}
+                        <option value="{{ k }}" {% if request.GET.fname == k %}selected{% endif %}>{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endfor %}
+            {% endif %}
+            <div class="col-auto">
+                <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-search"></i></button>
+                {% if request.GET.q or request.GET.status %}<a href="?" class="btn btn-sm btn-outline-secondary">清除</a>{% endif %}
+            </div>
+        </form>
+    </div>
+    {% endif %}
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr>
+                    {% for col in columns %}
+                    <th>{{ col.label }}</th>
+                    {% endfor %}
+                    {% if actions %}<th>操作</th>{% endif %}
+                </tr></thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        {% for col in columns %}
+                        <td>{% include col.template_name with value=row|get_attr:col.field %}</td>
+                        {% endfor %}
+                        {% if actions %}
+                        <td>
+                            {% for action in actions %}
+                                {% if action.url_param %}
+                                <a href="{% url action.url_name row|get_attr:action.url_param %}" class="btn btn-sm btn-outline-{{ action.color|default:'primary' }}" title="{{ action.label }}">
+                                    <i class="bi {{ action.icon }}"></i>
+                                </a>
+                                {% endif %}
+                            {% endfor %}
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="{{ columns|length|add:'1' }}" class="text-center text-muted py-4">暂无数据</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

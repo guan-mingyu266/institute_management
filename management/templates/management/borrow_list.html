@@ -1,0 +1,56 @@
+{% extends "management/base.html" %}
+{% block title %}借阅记录{% endblock %}
+{% block page_title %}借阅记录{% endblock %}
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h5 class="mb-0"><i class="bi bi-arrow-left-right"></i> 借阅列表</h5>
+        <div class="d-flex gap-2">
+            <form method="get" class="d-flex gap-2">
+                <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">全部状态</option>
+                    <option value="待审核" {% if request.GET.status == '待审核' %}selected{% endif %}>待审核</option>
+                    <option value="已批准" {% if request.GET.status == '已批准' %}selected{% endif %}>已批准</option>
+                    <option value="已拒绝" {% if request.GET.status == '已拒绝' %}selected{% endif %}>已拒绝</option>
+                    <option value="已归还" {% if request.GET.status == '已归还' %}selected{% endif %}>已归还</option>
+                    <option value="超期" {% if request.GET.status == '超期' %}selected{% endif %}>超期</option>
+                </select>
+                <a href="{% url 'borrow_add' %}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> 申请借阅</a>
+            </form>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>借阅人</th><th>书名</th><th>借阅日期</th><th>应还日期</th><th>归还日期</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody>
+                {% for r in records %}
+                <tr>
+                    <td>{{ r.borrower_name|default:"-" }}</td>
+                    <td>{{ r.book_name|default:"-" }}</td>
+                    <td>{{ r.borrow_date|date:"Y-m-d"|default:"-" }}</td>
+                    <td>{{ r.due_date|date:"Y-m-d"|default:"-" }}</td>
+                    <td>{{ r.return_date|date:"Y-m-d"|default:"-" }}</td>
+                    <td>
+                        <span class="badge bg-{% if r.status == '已批准' %}success{% elif r.status == '待审核' %}warning{% elif r.status == '已归还' %}info{% elif r.status == '已拒绝' %}danger{% elif r.status == '超期' %}dark{% else %}secondary{% endif %}">
+                            {{ r.status }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if r.status == '待审核' and user.role == '管理员' %}
+                        <a href="{% url 'borrow_approve' r.borrow_id %}" class="btn btn-sm btn-outline-success" onclick="return confirm('确认批准?')"><i class="bi bi-check-lg"></i></a>
+                        <a href="{% url 'borrow_reject' r.borrow_id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('确认拒绝?')"><i class="bi bi-x-lg"></i></a>
+                        {% endif %}
+                        {% if r.status == '已批准' or r.status == '超期' %}
+                        <a href="{% url 'borrow_return' r.borrow_id %}" class="btn btn-sm btn-outline-info" onclick="return confirm('确认已归还?')"><i class="bi bi-arrow-return-left"></i></a>
+                        {% endif %}
+                        <a href="{% url 'borrow_delete' r.borrow_id %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">暂无借阅记录</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

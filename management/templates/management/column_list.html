@@ -1,0 +1,32 @@
+{% extends "management/base.html" %}
+{% block title %}栏目管理{% endblock %}
+{% block page_title %}栏目管理{% endblock %}
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-layout-split"></i> 栏目列表</h5>
+        <a href="{% url 'column_add' %}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> 添加栏目</a>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>栏目名称</th><th>父栏目</th><th>排序</th><th>可见</th><th>操作</th></tr></thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.column_name }}</td>
+                    <td>{{ item.parent.column_name|default:"-" }}</td>
+                    <td>{{ item.sort_order }}</td>
+                    <td><span class="badge bg-{% if item.is_visible == '是' %}success{% else %}secondary{% endif %}">{{ item.is_visible }}</span></td>
+                    <td>
+                        <a href="{% url 'column_edit' item.column_id %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                        <a href="{% url 'column_delete' item.column_id %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">暂无栏目</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
